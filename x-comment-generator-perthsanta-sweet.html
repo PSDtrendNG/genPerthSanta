@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - PerthSanta Sweet & Cute</title>
+  <style>
+    :root {
+      --primary: #1a1a1a;
+      --primary-dark: #000;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #666;
+      --border: #e0e0e0;
+      --success: #2ecc71;
+      --light: #f5f5f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-option {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .mode-option.active {
+      border-color: var(--primary);
+      background: var(--light);
+      font-weight: 600;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">PerthSanta Sweet & Cute</p>
+    </header>
+
+    <div class="card">
+      <div class="mode-selector">
+        <div class="mode-option active" id="modeNoHash">No Hashtag</div>
+        <div class="mode-option" id="modeWithHash">With Hashtag</div>
+      </div>
+
+      <div class="counter" id="counter">Copied: 0 comments</div>
+
+      <div class="preview-label">Generated comment</div>
+      <div class="preview-box empty" id="preview">Click a button below to generate</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Generate and Copy</button>
+        <button class="btn-secondary" id="btnPost">Generate + Post to X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Shortcut: Space to "Generate + Post to X"
+      </div>
+    </div>
+
+    <footer>
+      All comments generated randomly · No personal data stored
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      chemistry: {
+        en: [
+          "The chemistry between Perth and Santa is incredible.",
+          "PerthSanta's chemistry is just perfect.",
+          "Loving the natural chemistry of Perth and Santa.",
+          "Their chemistry lights up every scene.",
+          "Perth and Santa have such strong chemistry.",
+          "The chemistry of PerthSanta is next level.",
+          "PerthSanta chemistry is so effortless.",
+          "Amazing chemistry between Perth and Santa.",
+          "Their chemistry feels so real and pure.",
+          "PerthSanta's chemistry is captivating."
+        ],
+        th: [
+          "เคมีของ Perth กับ Santa สุดยอดมาก",
+          "เคมี PerthSanta เพอร์เฟกต์",
+          "ชอบเคมีธรรมชาติของ Perth และ Santa",
+          "เคมีของพวกเขาทำให้ทุกซีนสว่าง",
+          "Perth และ Santa มีเคมีแรงมาก",
+          "เคมี PerthSanta ระดับสูง",
+          "เคมี PerthSanta ลื่นไหลมาก",
+          "เคมีระหว่าง Perth และ Santa น่าทึ่ง",
+          "เคมีของพวกเขาดูจริงและบริสุทธิ์",
+          "เคมี PerthSanta น่าดึงดูดมาก"
+        ],
+        ja: [
+          "PerthとSantaのケミストリーがすごい。",
+          "PerthSantaのケミストリーは完璧。",
+          "PerthとSantaの自然なケミストリーが好き。",
+          "彼らのケミストリーがシーンを明るくする。",
+          "PerthとSantaのケミストリーが強い。",
+          "PerthSantaのケミストリーは次のレベル。",
+          "PerthSantaのケミストリーは自然。",
+          "PerthとSantaのケミストリーが素晴らしい。",
+          "彼らのケミストリーは本物で純粋。",
+          "PerthSantaのケミストリーが魅力的。"
+        ],
+        ko: [
+          "Perth와 Santa의 케미가 정말 좋아요.",
+          "PerthSanta 케미가 완벽해요.",
+          "Perth와 Santa의 자연스러운 케미가 좋아요.",
+          "그들의 케미가 장면을 밝게 해요.",
+          "Perth와 Santa의 케미가 강해요.",
+          "PerthSanta 케미가 다음 레벨이에요.",
+          "PerthSanta 케미가 자연스러워요.",
+          "Perth와 Santa의 케미가 놀라워요.",
+          "그들의 케미가 진짜고 순수해요.",
+          "PerthSanta 케미가 매력적이에요."
+        ],
+        zh: [
+          "Perth和Santa的化学反应太好了。",
+          "PerthSanta的化学反应完美。",
+          "喜欢Perth和Santa自然的化学反应。",
+          "他们的化学反应让每个场景发光。",
+          "Perth和Santa的化学反应很强。",
+          "PerthSanta的化学反应是另一个层次。",
+          "PerthSanta的化学反应很自然。",
+          "Perth和Santa的化学反应很惊人。",
+          "他们的化学反应感觉真实纯粹。",
+          "PerthSanta的化学反应很吸引人。"
+        ],
+        id: [
+          "Chemistry antara Perth dan Santa luar biasa.",
+          "Chemistry PerthSanta sempurna.",
+          "Suka chemistry alami Perth dan Santa.",
+          "Chemistry mereka menerangi setiap adegan.",
+          "Perth dan Santa punya chemistry yang kuat.",
+          "Chemistry PerthSanta next level.",
+          "Chemistry PerthSanta sangat effortless.",
+          "Chemistry antara Perth dan Santa menakjubkan.",
+          "Chemistry mereka terasa nyata dan murni.",
+          "Chemistry PerthSanta sangat captivating."
+        ],
+        es: [
+          "La química entre Perth y Santa es increíble.",
+          "La química de PerthSanta es perfecta.",
+          "Me encanta la química natural de Perth y Santa.",
+          "Su química ilumina cada escena.",
+          "Perth y Santa tienen una química fuerte.",
+          "La química de PerthSanta es de otro nivel.",
+          "La química de PerthSanta es tan natural.",
+          "La química entre Perth y Santa es asombrosa.",
+          "Su química se siente real y pura.",
+          "La química de PerthSanta es cautivadora."
+        ],
+        fr: [
+          "La chimie entre Perth et Santa est incroyable.",
+          "La chimie de PerthSanta est parfaite.",
+          "J'adore la chimie naturelle de Perth et Santa.",
+          "Leur chimie illumine chaque scène.",
+          "Perth et Santa ont une forte chimie.",
+          "La chimie de PerthSanta est d'un autre niveau.",
+          "La chimie de PerthSanta est si naturelle.",
+          "La chimie entre Perth et Santa est étonnante.",
+          "Leur chimie semble réelle et pure.",
+          "La chimie de PerthSanta est captivante."
+        ]
+      },
+      match: {
+        en: [
+          "Perth and Santa match each other so well.",
+          "PerthSanta are the perfect match.",
+          "They complement each other perfectly.",
+          "Perth and Santa fit together so naturally.",
+          "Such a perfect pairing of Perth and Santa.",
+          "PerthSanta are made for each other.",
+          "They match in every way.",
+          "Perth and Santa are so compatible.",
+          "Perfect match between Perth and Santa.",
+          "They suit each other incredibly well."
+        ],
+        th: [
+          "Perth กับ Santa เข้ากันดีมาก",
+          "PerthSanta เป็นคู่ที่สมบูรณ์แบบ",
+          "พวกเขาเสริมกันได้อย่างลงตัว",
+          "Perth และ Santa เข้ากันอย่างธรรมชาติ",
+          "คู่ Perth กับ Santa เพอร์เฟกต์",
+          "PerthSanta ถูกสร้างมาเพื่อกัน",
+          "พวกเขาเข้ากันในทุกด้าน",
+          "Perth และ Santa เข้ากันได้ดีมาก",
+          "คู่ที่ลงตัวระหว่าง Perth และ Santa",
+          "พวกเขาเข้ากันได้อย่างน่าทึ่ง"
+        ],
+        ja: [
+          "PerthとSantaはとてもよく合う。",
+          "PerthSantaは完璧なマッチ。",
+          "彼らは完璧に補い合う。",
+          "PerthとSantaは自然にフィットする。",
+          "PerthとSantaの完璧なペアリング。",
+          "PerthSantaはお互いのために作られた。",
+          "彼らはあらゆる面でマッチする。",
+          "PerthとSantaはとても相性が良い。",
+          "PerthとSantaの完璧なマッチ。",
+          "彼らは信じられないほどよく合う。"
+        ],
+        ko: [
+          "Perth와 Santa가 정말 잘 어울려요.",
+          "PerthSanta는 완벽한 매치예요.",
+          "그들은 서로를 완벽하게 보완해요.",
+          "Perth와 Santa가 자연스럽게 맞아요.",
+          "Perth와 Santa의 완벽한 페어링.",
+          "PerthSanta는 서로를 위해 만들어졌어요.",
+          "그들은 모든 면에서 매치해요.",
+          "Perth와 Santa가 정말 잘 맞아요.",
+          "Perth와 Santa의 완벽한 매치.",
+          "그들은 믿을 수 없을 정도로 잘 어울려요."
+        ],
+        zh: [
+          "Perth和Santa非常般配。",
+          "PerthSanta是完美的一对。",
+          "他们完美互补。",
+          "Perth和Santa自然契合。",
+          "Perth和Santa的完美配对。",
+          "PerthSanta是为彼此而生的。",
+          "他们在各方面都匹配。",
+          "Perth和Santa非常兼容。",
+          "Perth和Santa的完美匹配。",
+          "他们不可思议地般配。"
+        ],
+        id: [
+          "Perth dan Santa sangat cocok satu sama lain.",
+          "PerthSanta adalah pasangan sempurna.",
+          "Mereka saling melengkapi dengan sempurna.",
+          "Perth dan Santa cocok secara alami.",
+          "Pasangan sempurna Perth dan Santa.",
+          "PerthSanta dibuat untuk satu sama lain.",
+          "Mereka cocok dalam segala hal.",
+          "Perth dan Santa sangat kompatibel.",
+          "Pasangan sempurna antara Perth dan Santa.",
+          "Mereka sangat cocok satu sama lain."
+        ],
+        es: [
+          "Perth y Santa se complementan tan bien.",
+          "PerthSanta son la pareja perfecta.",
+          "Se complementan perfectamente.",
+          "Perth y Santa encajan tan naturalmente.",
+          "Una pareja perfecta de Perth y Santa.",
+          "PerthSanta están hechos el uno para el otro.",
+          "Encajan en todos los sentidos.",
+          "Perth y Santa son tan compatibles.",
+          "Pareja perfecta entre Perth y Santa.",
+          "Se sientan increíblemente bien."
+        ],
+        fr: [
+          "Perth et Santa s'accordent si bien.",
+          "PerthSanta sont le match parfait.",
+          "Ils se complètent parfaitement.",
+          "Perth et Santa s'assemblent naturellement.",
+          "Un appariement parfait de Perth et Santa.",
+          "PerthSanta sont faits l'un pour l'autre.",
+          "Ils matchent à tous les égards.",
+          "Perth et Santa sont si compatibles.",
+          "Match parfait entre Perth et Santa.",
+          "Ils se conviennent incroyablement bien."
+        ]
+      },
+      sweet: {
+        en: [
+          "Perth and Santa are so sweet and cute together.",
+          "Their sweetness melts everyone.",
+          "When they smile at each other, everything melts.",
+          "So much sweetness and cuteness from PerthSanta.",
+          "Their cute moments are pure sweetness.",
+          "PerthSanta's sweetness is overwhelming.",
+          "They are endlessly sweet and adorable.",
+          "The sweetness between them is beautiful.",
+          "Perth and Santa look so cute and sweet.",
+          "Their interactions are full of sweetness."
+        ],
+        th: [
+          "Perth กับ Santa หวานและน่ารักด้วยกัน",
+          "ความหวานของพวกเขาทำให้ทุกคนละลาย",
+          "เมื่อพวกเขายิ้มให้กัน ทุกอย่างละลายหมด",
+          "ความหวานและความน่ารักจาก PerthSanta เยอะมาก",
+          "โมเมนต์น่ารักของพวกเขาคือความหวานบริสุทธิ์",
+          "ความหวานของ PerthSanta ล้น",
+          "พวกเขาน่ารักและหวานไม่หยุด",
+          "ความหวานระหว่างพวกเขา สวยงาม",
+          "Perth และ Santa ดูน่ารักและหวานมาก",
+          "ปฏิสัมพันธ์ของพวกเขาเต็มไปด้วยความหวาน"
+        ],
+        ja: [
+          "PerthとSantaは一緒にいるととても甘くて可愛い。",
+          "彼らの甘さがみんなを溶かす。",
+          "互いに微笑むとすべてが溶ける。",
+          "PerthSantaからの甘さと可愛さがたくさん。",
+          "彼らの可愛い瞬間は純粋な甘さ。",
+          "PerthSantaの甘さは圧倒的。",
+          "彼らは永遠に甘くて愛らしい。",
+          "彼らの間の甘さは美しい。",
+          "PerthとSantaはとても可愛くて甘く見える。",
+          "彼らのやり取りは甘さでいっぱい。"
+        ],
+        ko: [
+          "Perth와 Santa가 함께 있으면 정말 달콤하고 귀여워요.",
+          "그들의 달콤함이 모두를 녹여요.",
+          "서로 웃을 때 모든 게 녹아요.",
+          "PerthSanta의 달콤함과 귀여움이 많아요.",
+          "그들의 귀여운 순간은 순수한 달콤함.",
+          "PerthSanta의 달콤함이 압도적이에요.",
+          "그들은 끝없이 달콤하고 사랑스러워요.",
+          "그들 사이의 달콤함이 아름다워요.",
+          "Perth와 Santa가 정말 귀엽고 달콤해 보여요.",
+          "그들의 상호작용은 달콤함으로 가득해요."
+        ],
+        zh: [
+          "Perth和Santa在一起超级甜超级可爱。",
+          "他们的甜让所有人融化。",
+          "他们对视微笑时一切都融化了。",
+          "PerthSanta带来满满的甜和可爱。",
+          "他们的可爱时刻是纯粹的甜。",
+          "PerthSanta的甜让人无法抗拒。",
+          "他们一直很甜很可爱。",
+          "他们之间的甜很美。",
+          "Perth和Santa看起来又可爱又甜。",
+          "他们的互动充满甜意。"
+        ],
+        id: [
+          "Perth dan Santa sangat manis dan cute bersama.",
+          "Kemanisan mereka membuat semua orang meleleh.",
+          "Ketika mereka tersenyum satu sama lain, semuanya meleleh.",
+          "Begitu banyak kemanisan dan cuteness dari PerthSanta.",
+          "Momen cute mereka adalah kemanisan murni.",
+          "Kemanisan PerthSanta sangat overwhelming.",
+          "Mereka endlessly manis dan adorable.",
+          "Kemanisan di antara mereka indah.",
+          "Perth dan Santa terlihat sangat cute dan manis.",
+          "Interaksi mereka penuh kemanisan."
+        ],
+        es: [
+          "Perth y Santa son tan dulces y cute juntos.",
+          "Su dulzura derrite a todos.",
+          "Cuando se sonríen, todo se derrite.",
+          "Tanta dulzura y ternura de PerthSanta.",
+          "Sus momentos cute son pura dulzura.",
+          "La dulzura de PerthSanta es abrumadora.",
+          "Son endlessly dulces y adorables.",
+          "La dulzura entre ellos es hermosa.",
+          "Perth y Santa se ven tan cute y dulces.",
+          "Sus interacciones están llenas de dulzura."
+        ],
+        fr: [
+          "Perth et Santa sont tellement doux et cute ensemble.",
+          "Leur douceur fait fondre tout le monde.",
+          "Quand ils se sourient, tout fond.",
+          "Tant de douceur et de cuteness de PerthSanta.",
+          "Leurs moments cute sont pure douceur.",
+          "La douceur de PerthSanta est écrasante.",
+          "Ils sont endlessly doux et adorables.",
+          "La douceur entre eux est belle.",
+          "Perth et Santa ont l'air si cute et doux.",
+          "Leurs interactions sont pleines de douceur."
+        ]
+      },
+      look: {
+        en: [
+          "The way Perth and Santa look at each other is so full of love.",
+          "Their gazes are pure love.",
+          "When they look at each other, it's so tender.",
+          "The way they look at each other melts hearts.",
+          "So much love in their eyes.",
+          "Their eye contact is incredibly sweet.",
+          "Perth and Santa look at each other with so much affection.",
+          "Their looks are full of warmth and love.",
+          "The way they gaze at each other is beautiful.",
+          "Love is overflowing when they look at each other."
+        ],
+        th: [
+          "วิธีที่ Perth กับ Santa มองกันเต็มไปด้วยความรัก",
+          "สายตาของพวกเขาคือความรักบริสุทธิ์",
+          "เมื่อพวกเขามองกัน อ่อนโยนมาก",
+          "วิธีที่พวกเขามองกันทำให้หัวใจละลาย",
+          "ความรักในสายตาของพวกเขาเยอะมาก",
+          "การสบตาของพวกเขาหวานมาก",
+          "Perth และ Santa มองกันด้วยความรักมาก",
+          "สายตาของพวกเขาเต็มไปด้วยความอบอุ่นและความรัก",
+          "วิธีที่พวกเขามองกัน สวยงาม",
+          "ความรักล้นเมื่อพวกเขามองกัน"
+        ],
+        ja: [
+          "PerthとSantaが互いを見つめる様子が愛情に満ちている。",
+          "彼らの視線は純粋な愛。",
+          "互いに見つめるととても優しい。",
+          "彼らが互いを見つめると心が溶ける。",
+          "彼らの目にたくさんの愛。",
+          "彼らのアイコンタクトは信じられないほど甘い。",
+          "PerthとSantaは愛情を込めて互いを見つめる。",
+          "彼らの視線は暖かさと愛に満ちている。",
+          "彼らが互いを見つめる様子は美しい。",
+          "互いに見つめると愛があふれる。"
+        ],
+        ko: [
+          "Perth와 Santa가 서로를 바라보는 방식이 사랑으로 가득해요.",
+          "그들의 시선은 순수한 사랑이에요.",
+          "서로를 바라볼 때 너무 부드러워요.",
+          "서로를 바라보는 방식이 마음을 녹여요.",
+          "그들의 눈에 사랑이 가득해요.",
+          "그들의 눈 맞춤이 정말 달콤해요.",
+          "Perth와 Santa가 애정을 담아 서로를 바라봐요.",
+          "그들의 시선은 따뜻함과 사랑으로 가득해요.",
+          "서로를 바라보는 방식이 아름다워요.",
+          "서로를 바라볼 때 사랑이 넘쳐요."
+        ],
+        zh: [
+          "Perth和Santa互相对视的方式充满爱。",
+          "他们的眼神是纯粹的爱。",
+          "他们对视时特别温柔。",
+          "他们对视的方式让人心融化。",
+          "他们眼中有满满的爱。",
+          "他们的眼神交流超级甜。",
+          "Perth和Santa用满满的爱意对视。",
+          "他们的眼神充满温暖和爱。",
+          "他们对视的方式很美。",
+          "对视时爱意满溢。"
+        ],
+        id: [
+          "Cara Perth dan Santa saling pandang penuh cinta.",
+          "Tatapan mereka adalah cinta murni.",
+          "Ketika saling pandang, sangat lembut.",
+          "Cara mereka saling pandang membuat hati meleleh.",
+          "Begitu banyak cinta di mata mereka.",
+          "Kontak mata mereka sangat manis.",
+          "Perth dan Santa saling pandang dengan penuh kasih sayang.",
+          "Tatapan mereka penuh kehangatan dan cinta.",
+          "Cara mereka saling pandang sangat indah.",
+          "Cinta meluap saat mereka saling pandang."
+        ],
+        es: [
+          "La forma en que Perth y Santa se miran está llena de amor.",
+          "Sus miradas son puro amor.",
+          "Cuando se miran, es tan tierno.",
+          "La forma en que se miran derrite corazones.",
+          "Tanto amor en sus ojos.",
+          "Su contacto visual es increíblemente dulce.",
+          "Perth y Santa se miran con tanto afecto.",
+          "Sus miradas están llenas de calidez y amor.",
+          "La forma en que se miran es hermosa.",
+          "El amor desborda cuando se miran."
+        ],
+        fr: [
+          "La façon dont Perth et Santa se regardent est pleine d'amour.",
+          "Leurs regards sont pur amour.",
+          "Quand ils se regardent, c'est si tendre.",
+          "La façon dont ils se regardent fait fondre les cœurs.",
+          "Tant d'amour dans leurs yeux.",
+          "Leur contact visuel est incroyablement doux.",
+          "Perth et Santa se regardent avec tant d'affection.",
+          "Leurs regards sont pleins de chaleur et d'amour.",
+          "La façon dont ils se regardent est belle.",
+          "L'amour déborde quand ils se regardent."
+        ]
+      },
+      visual: {
+        en: [
+          "Perth is incredibly handsome and Santa looks like an angel.",
+          "Perth's handsomeness and Santa's angelic beauty are perfect.",
+          "Perth is so handsome, Santa is pure angel.",
+          "Perth looks extremely handsome, Santa is angelic.",
+          "Handsome Perth and angelic Santa.",
+          "Perth's face is so handsome, Santa is like an angel.",
+          "Perth is handsome beyond words, Santa is angelic.",
+          "Perth's handsome look and Santa's angel face.",
+          "Perth is stunningly handsome, Santa is an angel.",
+          "Perth handsome, Santa angelic beauty."
+        ],
+        th: [
+          "Perth หล่อมาก Santa ดูเหมือนนางฟ้า",
+          "ความหล่อของ Perth และความสวยแบบนางฟ้าของ Santa เพอร์เฟกต์",
+          "Perth หล่อมาก Santa คือนางฟ้า",
+          "Perth ดูหล่อมาก Santa แบบนางฟ้า",
+          "Perth หล่อ Santa นางฟ้า",
+          "หน้าของ Perth หล่อมาก Santa เหมือนนางฟ้า",
+          "Perth หล่อเกินคำบรรยาย Santa แบบนางฟ้า",
+          "ลุคหล่อของ Perth และหน้าแบบนางฟ้าของ Santa",
+          "Perth หล่อสะดุดตา Santa คือนางฟ้า",
+          "Perth หล่อ Santa สวยแบบนางฟ้า"
+        ],
+        ja: [
+          "Perthは信じられないほどハンサムで、Santaは天使のよう。",
+          "PerthのハンサムさとSantaの天使のような美しさが完璧。",
+          "Perthはとてもハンサム、Santaは純粋な天使。",
+          "Perthは非常にハンサム、Santaは天使のよう。",
+          "ハンサムなPerthと天使のようなSanta。",
+          "Perthの顔はとてもハンサム、Santaは天使のよう。",
+          "Perthは言葉を超えてハンサム、Santaは天使のよう。",
+          "PerthのハンサムなルックとSantaの天使の顔。",
+          "Perthは見事にハンサム、Santaは天使。",
+          "Perthハンサム、Santa天使の美しさ。"
+        ],
+        ko: [
+          "Perth는 정말 잘생겼고 Santa는 천사 같아요.",
+          "Perth의 잘생김과 Santa의 천사 같은 아름다움이 완벽해요.",
+          "Perth는 너무 잘생겼고 Santa는 순수한 천사예요.",
+          "Perth는 매우 잘생겼고 Santa는 천사 같아요.",
+          "잘생긴 Perth와 천사 같은 Santa.",
+          "Perth의 얼굴은 정말 잘생겼고 Santa는 천사 같아요.",
+          "Perth는 말로 표현할 수 없을 만큼 잘생겼고 Santa는 천사 같아요.",
+          "Perth의 잘생긴 룩과 Santa의 천사 얼굴.",
+          "Perth는 놀라울 정도로 잘생겼고 Santa는 천사예요.",
+          "Perth 잘생김, Santa 천사 같은 아름다움."
+        ],
+        zh: [
+          "Perth超级帅，Santa看起来像天使。",
+          "Perth的帅气和Santa天使般的美完美。",
+          "Perth太帅了，Santa是纯粹的天使。",
+          "Perth看起来非常帅，Santa天使般。",
+          "帅的Perth和天使般的Santa。",
+          "Perth的脸超级帅，Santa像天使。",
+          "Perth帅得无法形容，Santa天使般。",
+          "Perth的帅气造型和Santa的天使脸。",
+          "Perth帅得惊人，Santa是天使。",
+          "Perth帅，Santa天使美。"
+        ],
+        id: [
+          "Perth sangat ganteng dan Santa terlihat seperti malaikat.",
+          "Ketampanan Perth dan kecantikan angelic Santa sempurna.",
+          "Perth sangat ganteng, Santa pure angel.",
+          "Perth terlihat sangat ganteng, Santa angelic.",
+          "Ganteng Perth dan angelic Santa.",
+          "Wajah Perth sangat ganteng, Santa seperti malaikat.",
+          "Perth ganteng beyond words, Santa angelic.",
+          "Look ganteng Perth dan wajah angel Santa.",
+          "Perth stunningly ganteng, Santa adalah malaikat.",
+          "Perth ganteng, Santa kecantikan angelic."
+        ],
+        es: [
+          "Perth es increíblemente guapo y Santa parece un ángel.",
+          "La belleza de Perth y la belleza angelical de Santa son perfectas.",
+          "Perth es tan guapo, Santa es puro ángel.",
+          "Perth se ve extremadamente guapo, Santa angelical.",
+          "Guapo Perth y angelical Santa.",
+          "La cara de Perth es tan guapa, Santa como un ángel.",
+          "Perth es guapo más allá de las palabras, Santa angelical.",
+          "El look guapo de Perth y la cara angelical de Santa.",
+          "Perth es impresionantemente guapo, Santa es un ángel.",
+          "Perth guapo, Santa belleza angelical."
+        ],
+        fr: [
+          "Perth est incroyablement beau et Santa ressemble à un ange.",
+          "La beauté de Perth et la beauté angélique de Santa sont parfaites.",
+          "Perth est si beau, Santa est pur ange.",
+          "Perth a l'air extrêmement beau, Santa angélique.",
+          "Beau Perth et angélique Santa.",
+          "Le visage de Perth est si beau, Santa comme un ange.",
+          "Perth est beau au-delà des mots, Santa angélique.",
+          "Le look beau de Perth et le visage angélique de Santa.",
+          "Perth est étonnamment beau, Santa est un ange.",
+          "Perth beau, Santa beauté angélique."
+        ]
+      },
+      couple: {
+        en: [
+          "Perth and Santa standing together is visual max level.",
+          "They elevate the frame every time.",
+          "PerthSanta standing side by side is pure visual perfection.",
+          "Their visual together is unmatched.",
+          "Perth and Santa raise the visual quality so high.",
+          "Standing together, they are visual max.",
+          "PerthSanta visual is next level when together.",
+          "They make every frame look better.",
+          "Visual max when Perth and Santa stand together.",
+          "Their combined visual is stunning."
+        ],
+        th: [
+          "Perth กับ Santa ยืนข้างกันคือ visual สูงสุด",
+          "พวกเขายกระดับเฟรมทุกครั้ง",
+          "PerthSanta ยืนข้างกันคือ visual เพอร์เฟกต์",
+          "Visual ของพวกเขาด้วยกันไม่มีใครเทียบ",
+          "Perth และ Santa ยกระดับ visual สูงมาก",
+          "ยืนด้วยกัน พวกเขาคือ visual max",
+          "Visual PerthSanta ระดับสูงเมื่ออยู่ด้วยกัน",
+          "พวกเขาทำให้ทุกเฟรมดูดีขึ้น",
+          "Visual max เมื่อ Perth และ Santa ยืนด้วยกัน",
+          "Visual รวมของพวกเขา สวยงาม"
+        ],
+        ja: [
+          "PerthとSantaが並ぶとビジュアル最高レベル。",
+          "彼らは毎回フレームを引き上げる。",
+          "PerthSantaが並ぶと純粋なビジュアル完璧。",
+          "彼らのビジュアルは比類ない。",
+          "PerthとSantaはビジュアル品質を高く引き上げる。",
+          "並ぶと彼らはビジュアルマックス。",
+          "一緒にいるとPerthSantaのビジュアルは次のレベル。",
+          "彼らはすべてのフレームを良くする。",
+          "PerthとSantaが並ぶとビジュアルマックス。",
+          "彼らの組み合わせビジュアルは素晴らしい。"
+        ],
+        ko: [
+          "Perth와 Santa가 함께 서 있으면 비주얼 최고 레벨.",
+          "그들은 매번 프레임을 올려요.",
+          "PerthSanta가 나란히 서 있으면 순수한 비주얼 완벽.",
+          "그들의 비주얼은 비교할 수 없어요.",
+          "Perth와 Santa가 비주얼 퀄리티를 높게 올려요.",
+          "함께 서 있으면 그들은 비주얼 맥스.",
+          "함께 있으면 PerthSanta 비주얼이 다음 레벨.",
+          "그들은 모든 프레임을 더 좋게 만들어요.",
+          "Perth와 Santa가 함께 서 있으면 비주얼 맥스.",
+          "그들의 조합 비주얼이 놀라워요."
+        ],
+        zh: [
+          "Perth和Santa站在一起视觉满分。",
+          "他们每次都提升画面。",
+          "PerthSanta并肩站立是纯粹的视觉完美。",
+          "他们一起的视觉无人能比。",
+          "Perth和Santa把视觉质量抬得很高。",
+          "站在一起他们就是视觉max。",
+          "在一起时PerthSanta视觉是另一个层次。",
+          "他们让每个画面都更好看。",
+          "Perth和Santa站在一起视觉max。",
+          "他们的组合视觉很惊艳。"
+        ],
+        id: [
+          "Perth dan Santa berdiri bersama adalah visual max level.",
+          "Mereka meninggikan frame setiap kali.",
+          "PerthSanta berdiri berdampingan adalah visual sempurna.",
+          "Visual mereka bersama unmatched.",
+          "Perth dan Santa menaikkan kualitas visual sangat tinggi.",
+          "Berdiri bersama, mereka adalah visual max.",
+          "Visual PerthSanta next level saat bersama.",
+          "Mereka membuat setiap frame terlihat lebih baik.",
+          "Visual max saat Perth dan Santa berdiri bersama.",
+          "Visual gabungan mereka stunning."
+        ],
+        es: [
+          "Perth y Santa juntos es visual max level.",
+          "Elevan el frame cada vez.",
+          "PerthSanta lado a lado es pura perfección visual.",
+          "Su visual juntos es inigualable.",
+          "Perth y Santa elevan la calidad visual tan alto.",
+          "Juntos, son visual max.",
+          "Visual PerthSanta es next level cuando están juntos.",
+          "Hacen que cada frame se vea mejor.",
+          "Visual max cuando Perth y Santa están juntos.",
+          "Su visual combinado es impresionante."
+        ],
+        fr: [
+          "Perth et Santa ensemble est visual max level.",
+          "Ils élèvent le cadre à chaque fois.",
+          "PerthSanta côte à côte est pure perfection visuelle.",
+          "Leur visuel ensemble est inégalé.",
+          "Perth et Santa élèvent la qualité visuelle si haut.",
+          "Ensemble, ils sont visual max.",
+          "Le visuel PerthSanta est next level quand ensemble.",
+          "Ils rendent chaque cadre meilleur.",
+          "Visual max quand Perth et Santa sont ensemble.",
+          "Leur visuel combiné est étonnant."
+        ]
+      },
+      destiny: {
+        en: [
+          "Perth and Santa are the definition of right person, right time.",
+          "They are destiny – right person, right moment.",
+          "PerthSanta is the perfect timing and perfect match.",
+          "Right person, right time – that's Perth and Santa.",
+          "They found each other at the perfect time.",
+          "Destiny brought Perth and Santa together.",
+          "Right person at the right time is PerthSanta.",
+          "Their meeting was perfect timing.",
+          "Perth and Santa are meant to be.",
+          "The right people at the right time."
+        ],
+        th: [
+          "Perth กับ Santa คือคนที่ใช่ เวลาที่ใช่",
+          "พวกเขาคือพรหมลิขิต – คนที่ใช่ ช่วงเวลาที่ใช่",
+          "PerthSanta คือเวลาที่เพอร์เฟกต์และคู่ที่เพอร์เฟกต์",
+          "คนที่ใช่ เวลาที่ใช่ – นั่นคือ Perth และ Santa",
+          "พวกเขาพบกันในเวลาที่สมบูรณ์แบบ",
+          "พรหมลิขิตนำ Perth และ Santa มาเจอกัน",
+          "คนที่ใช่ในเวลาที่ใช่คือ PerthSanta",
+          "การพบกันของพวกเขาคือเวลาที่เพอร์เฟกต์",
+          "Perth และ Santa ถูกกำหนดมาให้กัน",
+          "คนที่ใช่ในเวลาที่ใช่"
+        ],
+        ja: [
+          "PerthとSantaは正しい人、正しい時の定義。",
+          "彼らは運命 – 正しい人、正しい瞬間。",
+          "PerthSantaは完璧なタイミングと完璧なマッチ。",
+          "正しい人、正しい時 – それがPerthとSanta。",
+          "彼らは完璧な時に出会った。",
+          "運命がPerthとSantaを一緒にした。",
+          "正しい人正しい時はPerthSanta。",
+          "彼らの出会いは完璧なタイミング。",
+          "PerthとSantaは運命。",
+          "正しい人たち正しい時。"
+        ],
+        ko: [
+          "Perth와 Santa는 맞는 사람, 맞는 시간의 정의예요.",
+          "그들은 운명 – 맞는 사람, 맞는 순간.",
+          "PerthSanta는 완벽한 타이밍과 완벽한 매치.",
+          "맞는 사람, 맞는 시간 – 그게 Perth와 Santa.",
+          "그들은 완벽한 시간에 만났어요.",
+          "운명이 Perth와 Santa를 함께하게 했어요.",
+          "맞는 사람 맞는 시간은 PerthSanta.",
+          "그들의 만남은 완벽한 타이밍.",
+          "Perth와 Santa는 운명이에요.",
+          "맞는 사람들 맞는 시간."
+        ],
+        zh: [
+          "Perth和Santa是对的人、对的时间的定义。",
+          "他们是命运——对的人、对的时刻。",
+          "PerthSanta是完美的时机和完美的匹配。",
+          "对的人、对的时间——那就是Perth和Santa。",
+          "他们在完美的时间相遇。",
+          "命运把Perth和Santa带到一起。",
+          "对的人对的时间是PerthSanta。",
+          "他们的相遇是完美时机。",
+          "Perth和Santa是命中注定。",
+          "对的人对的时间。"
+        ],
+        id: [
+          "Perth dan Santa adalah definisi orang yang tepat, waktu yang tepat.",
+          "Mereka adalah takdir – orang yang tepat, momen yang tepat.",
+          "PerthSanta adalah timing sempurna dan match sempurna.",
+          "Orang yang tepat, waktu yang tepat – itu Perth dan Santa.",
+          "Mereka bertemu di waktu yang sempurna.",
+          "Takdir membawa Perth dan Santa bersama.",
+          "Orang yang tepat di waktu yang tepat adalah PerthSanta.",
+          "Pertemuan mereka adalah timing sempurna.",
+          "Perth dan Santa ditakdirkan bersama.",
+          "Orang yang tepat di waktu yang tepat."
+        ],
+        es: [
+          "Perth y Santa son la definición de persona correcta, momento correcto.",
+          "Son destino – persona correcta, momento correcto.",
+          "PerthSanta es el timing perfecto y el match perfecto.",
+          "Persona correcta, momento correcto – eso es Perth y Santa.",
+          "Se encontraron en el momento perfecto.",
+          "El destino unió a Perth y Santa.",
+          "Persona correcta en el momento correcto es PerthSanta.",
+          "Su encuentro fue timing perfecto.",
+          "Perth y Santa están destinados.",
+          "Las personas correctas en el momento correcto."
+        ],
+        fr: [
+          "Perth et Santa sont la définition de la bonne personne, au bon moment.",
+          "Ils sont destin – bonne personne, bon moment.",
+          "PerthSanta est le timing parfait et le match parfait.",
+          "Bonne personne, bon moment – c'est Perth et Santa.",
+          "Ils se sont rencontrés au moment parfait.",
+          "Le destin a réuni Perth et Santa.",
+          "Bonne personne au bon moment est PerthSanta.",
+          "Leur rencontre était un timing parfait.",
+          "Perth et Santa sont destinés.",
+          "Les bonnes personnes au bon moment."
+        ]
+      },
+      healing: {
+        en: [
+          "Seeing PerthSanta brings so much happiness and peace.",
+          "They heal and bring calm.",
+          "Perth and Santa give a sense of healing and peace.",
+          "Watching them feels healing and peaceful.",
+          "They bring happiness and serenity.",
+          "PerthSanta moments are pure healing.",
+          "Feeling peaceful and happy when seeing them.",
+          "They provide comfort and healing.",
+          "Perth and Santa bring peace and joy.",
+          "Their presence is healing and calming."
+        ],
+        th: [
+          "การเห็น PerthSanta นำความสุขและความสงบมา",
+          "พวกเขาเยียวยาและนำความสงบ",
+          "Perth และ Santa ให้ความรู้สึกเยียวยาและความสงบ",
+          "การดูพวกเขารู้สึกเยียวยาและสงบ",
+          "พวกเขานำความสุขและความสงบ",
+          "โมเมนต์ PerthSanta คือการเยียวยาบริสุทธิ์",
+          "รู้สึกสงบและมีความสุขเมื่อเห็นพวกเขา",
+          "พวกเขาให้ความสบายและการเยียวยา",
+          "Perth และ Santa นำความสงบและความสุข",
+          "การมีอยู่ของพวกเขาคือการเยียวยาและสงบ"
+        ],
+        ja: [
+          "PerthSantaを見ると幸せと平和がたくさん。",
+          "彼らは癒しと calm をもたらす。",
+          "PerthとSantaは癒しと平和の感覚を与える。",
+          "彼らを見ると癒しと平和を感じる。",
+          "彼らは幸せと静けさをもたらす。",
+          "PerthSantaの瞬間は純粋な癒し。",
+          "彼らを見ると平和で幸せを感じる。",
+          "彼らは安らぎと癒しを提供する。",
+          "PerthとSantaは平和と喜びをもたらす。",
+          "彼らの存在は癒しと落ち着き。"
+        ],
+        ko: [
+          "PerthSanta를 보면 행복과 평화가 가득해요.",
+          "그들은 치유와 평온을 가져와요.",
+          "Perth와 Santa는 치유와 평화의 느낌을 줘요.",
+          "그들을 보면 치유되고 평화로워요.",
+          "그들은 행복과 평온을 가져와요.",
+          "PerthSanta 순간은 순수한 치유예요.",
+          "그들을 볼 때 평화롭고 행복해요.",
+          "그들은 위로와 치유를 제공해요.",
+          "Perth와 Santa는 평화와 기쁨을 가져와요.",
+          "그들의 존재는 치유되고 진정돼요."
+        ],
+        zh: [
+          "看到PerthSanta带来满满的幸福和平静。",
+          "他们带来治愈和安宁。",
+          "Perth和Santa给人治愈和平静的感觉。",
+          "看着他们感觉治愈又平静。",
+          "他们带来幸福和宁静。",
+          "PerthSanta的时刻是纯粹的治愈。",
+          "看到他们时感觉平静和幸福。",
+          "他们提供安慰和治愈。",
+          "Perth和Santa带来和平与喜悦。",
+          "他们的存在是治愈和 calming 的。"
+        ],
+        id: [
+          "Melihat PerthSanta membawa banyak kebahagiaan dan kedamaian.",
+          "Mereka menyembuhkan dan membawa ketenangan.",
+          "Perth dan Santa memberikan rasa healing dan peace.",
+          "Menonton mereka terasa healing dan damai.",
+          "Mereka membawa kebahagiaan dan ketenangan.",
+          "Momen PerthSanta adalah pure healing.",
+          "Merasa damai dan bahagia saat melihat mereka.",
+          "Mereka memberikan kenyamanan dan healing.",
+          "Perth dan Santa membawa peace dan joy.",
+          "Kehadiran mereka healing dan calming."
+        ],
+        es: [
+          "Ver a PerthSanta trae tanta felicidad y paz.",
+          "Sanar y traen calma.",
+          "Perth y Santa dan una sensación de sanación y paz.",
+          "Verlos se siente sanador y pacífico.",
+          "Traen felicidad y serenidad.",
+          "Los momentos PerthSanta son pura sanación.",
+          "Sentirse pacífico y feliz al verlos.",
+          "Proporcionan consuelo y sanación.",
+          "Perth y Santa traen paz y alegría.",
+          "Su presencia es sanadora y calmante."
+        ],
+        fr: [
+          "Voir PerthSanta apporte tellement de bonheur et de paix.",
+          "Ils guérissent et apportent le calme.",
+          "Perth et Santa donnent un sentiment de guérison et de paix.",
+          "Les regarder se sent guérissant et paisible.",
+          "Ils apportent bonheur et sérénité.",
+          "Les moments PerthSanta sont pure guérison.",
+          "Se sentir paisible et heureux en les voyant.",
+          "Ils apportent réconfort et guérison.",
+          "Perth et Santa apportent paix et joie.",
+          "Leur présence est guérissante et apaisante."
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const HASHTAGS = "\n\n#PerthSanta\n#เพิร์ธแซนต้า";
+
+    let history = new Set();
+    let copyCount = 0;
+    let withHashtag = false;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("perthsanta_sweet_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("perthsanta_sweet_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("perthsanta_sweet_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("perthsanta_sweet_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Copied: ${copyCount} comments`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim();
+      if (withHashtag) {
+        full += HASHTAGS;
+      }
+
+      if (full.length > 280) {
+        const maxBase = 280 - (withHashtag ? HASHTAGS.length : 0) - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + (withHashtag ? HASHTAGS : "");
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Comment copied", true);
+      } else {
+        showToast("Could not copy. Please try again.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Generated & opened X", true);
+    }
+
+    // Mode selector
+    document.getElementById("modeNoHash").addEventListener("click", () => {
+      withHashtag = false;
+      document.getElementById("modeNoHash").classList.add("active");
+      document.getElementById("modeWithHash").classList.remove("active");
+    });
+
+    document.getElementById("modeWithHash").addEventListener("click", () => {
+      withHashtag = true;
+      document.getElementById("modeWithHash").classList.add("active");
+      document.getElementById("modeNoHash").classList.remove("active");
+    });
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
